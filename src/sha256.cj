@@ -1,447 +1,305 @@
-package hello_world
-import std.format.Formatter
-import std.unicode.*
+package test
 
-public class SHA256 {
-    var repeat_num = 1
 
-    // groups
+public class Sha256 {
+    private static let ERROR = "input is invalid type"
 
-    var msg_binary: String = ""
+    private static let HEX_CHARS = "0123456789abcdef".split("")
 
-    var str2: StringBuilder = StringBuilder()
+    private static let EXTRA = [-2147483648, 8388608, 32768, 128]
 
-    var H0: String = "6a09e667"
+    private static let SHIFT = [24, 16, 8, 0]
 
-    var H1: String = "bb67ae85"
+    private static let K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]
 
-    var H2: String = "3c6ef372"
+    private var blocks: Array<Int64> = Array<Int64>(128) { _ => 0 }
 
-    var H3: String = "a54ff53a"
+    private var h0: Int64 = 0
 
-    var H4: String = "510e527f"
+    private var h1: Int64 = 0
 
-    var H5: String = "9b05688c"
+    private var h2: Int64 = 0
 
-    var H6: String = "1f83d9ab"
+    private var h3: Int64 = 0
 
-    var H7: String = "5be0cd19"
+    private var h4: Int64 = 0
 
-    var A: String = "";
+    private var h5: Int64 = 0
 
-    var B: String = "";
+    private var h6: Int64 = 0
 
-    var C: String = "";
+    private var h7: Int64 = 0
 
-    var D: String = "";
+    private var block: Int64 = 0
 
-    var E: String = "";
+    private var start: Int64 = 0
 
-    var F: String = "";
+    private var bytes: Int64 = 0
 
-    var G: String = "";
+    private var hBytes: Int64 = 0
 
-    var H: String = "";
+    private var finalized: Bool = false
 
-    var output: String = ""
+    private var hashed: Bool = false
 
-    var begin: Int64 = 0
+    private var first: Bool = false
 
-    var end: Int64 = 0
 
-    var k: Array<String> = Array<String>(64) { _ => "" }
+    private var lastByteIndex: Int64 = 0
 
-    var K: Array<String> = ["428a2f98", "71374491", "b5c0fbcf", "e9b5dba5", "3956c25b", "59f111f1", "923f82a4", "ab1c5ed5", "d807aa98", "12835b01", "243185be", "550c7dc3", "72be5d74", "80deb1fe", "9bdc06a7", "c19bf174", "e49b69c1", "efbe4786", "0fc19dc6", "240ca1cc", "2de92c6f", "4a7484aa", "5cb0a9dc", "76f988da", "983e5152", "a831c66d", "b00327c8", "bf597fc7", "c6e00bf3", "d5a79147", "06ca6351", "14292967", "27b70a85", "2e1b2138", "4d2c6dfc", "53380d13", "650a7354", "766a0abb", "81c2c92e", "92722c85", "a2bfe8a1", "a81a664b", "c24b8b70", "c76c51a3", "d192e819", "d6990624", "f40e3585", "106aa070", "19a4c116", "1e376c08", "2748774c", "34b0bcb5", "391c0cb3", "4ed8aa4a", "5b9cca4f", "682e6ff3", "748f82ee", "78a5636f", "84c87814", "8cc70208", "90befffa", "a4506ceb", "bef9a3f7", "c67178f2"]
-
-    var w: Array<String> = Array<String>(80) { _ => "" }
-
-    public init(msg: String) {
-        for (i in 0..64) {
-            k[i] = hexToBi(K[i])
-        }
-
-        msg_binary = stringToBinary(msg)
-        let LENGTH = msg_binary.size
-        if (LENGTH < 448) {
-            repeat_num = 1
+    private func safeAdd(a: Int64, b: Int64): Int64 {
+        if (a > 0 && b > 0 && a > Int64.Max - b) {
+            // 正溢出
+            return a - (Int64.Max - b + 1)
+        } else if (a < 0 && b < 0 && a < Int64.Min - b) {
+            // 负溢出
+            return a - (Int64.Min - b - 1)
         } else {
-            if (LENGTH >= 448 && LENGTH <= 512) {
-                repeat_num = 2
-            } else {
-                if (LENGTH % 512 < 448) {
-                    repeat_num = LENGTH / 5122 + 1
-                } else {
-                    repeat_num = LENGTH / 512 + 2
-                }
-            }
+            // 正常情况
+            return a + b
         }
+    }
 
+    private func safeSubtract(a: Int64, b: Int64): Int64 {
+        if (a > 0 && b < 0 && a > Int64.Max + b) {
+            // 正溢出
+            return a - (Int64.Max + b + 1)
+        } else if (a < 0 && b > 0 && a < Int64.Min + b) {
+            // 负溢出
+            return a - (Int64.Min + b - 1)
+        } else {
+            // 正常情况
+            return a - b
+        }
+    }
+
+    private func custom_add(value1: Int64, value2: Int64, value3: Int64, value4: Int64, value5: Int64): Int64 {
+        let temp1 = safeAdd(value1, value2)
+        let temp2 = safeAdd(temp1, value3)
+        let temp3 = safeAdd(temp2, value4)
+        let result = safeAdd(temp3, value5)
+        return result
+    }
+
+    private func custom_subtract(value1: Int64, value2: Int64, value3: Int64, value4: Int64, value5: Int64): Int64 {
+        let temp1 = safeAdd(value1, value2)
+        let temp2 = safeAdd(temp1, value3)
+        let temp3 = safeSubtract(temp2, value4)
+        let result = safeAdd(temp3, value5)
+        return result
+    }
+
+    private func unsignedRightShift(value: Int64, shift: Int64): Int64 {
+        if (shift == 0) {
+            return value
+        }
+        if (value >= 0) {
+            return value >> shift
+        }
+        // 对于负数先右移，然后加上最高位的补偿
+        return (value >> shift) & (0x7FFFFFFF >> (shift - 1))
+    }
+
+    private func custom_rotate(value: Int64, shift_right: Int64, shift_left: Int64): Int64 {
+        return (unsignedRightShift(value, shift_right) | (value << shift_left)) & 0xFFFFFFFF
+    }
+
+    
+    public init() {
+        for (j in 1..17) {
+            blocks[j] = 0
+        }
+        this.h0 = 0x6a09e667
+        this.h1 = 0xbb67ae85
+        this.h2 = 0x3c6ef372
+        this.h3 = 0xa54ff53a
+        this.h4 = 0x510e527f
+        this.h5 = 0x9b05688c
+        this.h6 = 0x1f83d9ab
+        this.h7 = 0x5be0cd19
         
-        let cw = Array<Rune>(512 * repeat_num) { _ => r'0' }
-        for (i in 0..LENGTH) {
-            // placing bits
-            cw[i] = Rune(msg_binary[i])
-        }
-
-        let str1 = LENGTH.format("b")
-        if (LENGTH < 448) {
-            cw[LENGTH] = r'1'
-            for (i in LENGTH + 1..512 * repeat_num - str1.size) {
-                cw[i] = r'0'
-            }
-            for (i in 512 * repeat_num - str1.size..512 * repeat_num) {
-                cw[i] = Rune(str1[Int64(i - 512 * repeat_num + str1.size)])
-            }
-        }
-        if (LENGTH >= 448 && LENGTH <= 512) {
-            cw[LENGTH] = r'1'
-            for (i in LENGTH + 1..512 * repeat_num - str1.size) {
-                cw[i] = r'0'
-            }
-            for (i in 512 * repeat_num - str1.size..512 * repeat_num) {
-                cw[i] = Rune(str1[Int64(i - 512 * repeat_num + str1.size)])
-            }
-        }
-        if (LENGTH > 512) {
-            cw[LENGTH] = r'1'
-            for (i in LENGTH + 1..512 * repeat_num - str1.size) {
-                cw[i] = r'0'
-            }
-            for (i in 512 * repeat_num - str1.size..512 * repeat_num) {
-                cw[i] = Rune(str1[Int64(i - 512 * repeat_num + str1.size)])
-            }
-        }
-
- 
-        let str2 = Array<Rune>(512 * repeat_num) { _ => r'0' }
-
-        for (i in 0..512 * repeat_num) {
-            str2[i] = cw[i]
-        }
-
-        for (n in 0..repeat_num) {
-            // w[0] to w[80]
-            var str3: String = String()
-            let temp = StringBuilder()
-            for (i in n * 512..(n + 1) * 512) {
-                temp.append(str2[i])
-            }
-            str3 = temp.toString()
-
-            for (i in 0..16) {
-                w[i] = str3[i * 32..(i + 1) * 32]
-            }
-
-            for (i in 16..64) {
-                w[i] = Add(Add(smallSigmaOne(w[i - 2]), w[i - 7]), Add(smallSigmaZero(w[i - 15]), w[i - 16]))
-            }
-
-            A = hexToBi(H0)
-            B = hexToBi(H1)
-            C = hexToBi(H2)
-            D = hexToBi(H3)
-            E = hexToBi(H4)
-            F = hexToBi(H5)
-            G = hexToBi(H6)
-            H = hexToBi(H7)
-            SHA_256(A, B, C, D, E, F, G, H)
-        }
+        this.block = 0 
+        this.bytes = 0
+        this.hBytes = 0
+        this.start = 0
+        this.finalized = false
+        this.hashed = false
+        this.first = true
     }
 
-    func getHash(): String {
-        output = H0+H1+H2+H3+H4+H5+H6+H7;
-        // debug
-        return output.toUpper()
-    }
-
-    // Calculating A,B,C,D,E,F,G,H
-
-    func stringToBinary(str: String): String {
-        var str2: StringBuilder = StringBuilder()
-        for (i in 0..Int32(str.size)) {
-            str2.append(fillZero(Int32(UInt32(Rune(str[Int64(i)]))).format("b"), 8))
+    public func update(message: ?String): Sha256 {
+        if (finalized) {
+            return this
         }
-        return str2.toString()
+        if (message.isNone()) {
+            throw IllegalArgumentException(ERROR)
+        }
+      
+        let bytes = message.getOrThrow().toArray() //StandardCharsets.UTF_8)
+        return update(bytes)
     }
 
-    func fillZero(str: String, n: Int64): String {
-        var str2: String = String()
-        let str1 = StringBuilder()
-        if (str.size < n) {
-            for (i in 0..n - str.size) {
-                str1.append('0')
-                str2 = str1.toString()
+    public func update(message: ?Array<UInt8>): Sha256 {
+        if (finalized) {
+            return this
+        }
+        if (message.isNone()) {
+            throw IllegalArgumentException(ERROR)
+        }
+
+        var index = 0
+        let length = Int64(message.getOrThrow().size)
+        while (index < length) {
+            if (hashed) {
+                hashed = false
+                blocks[0] = block
+                // Arrays.fill(blocks, 1, 17, 0)
+                blocks[1..17].fill(0)
             }
-        }
-        return str2 + str 
-    }
-
-
-    // different OR
-
-    func bit_df_or(str1: String, str2: String): String {
-        var str: String = String()
-        let s = StringBuilder()
-        for (i in 0..str1.size) {
-            if (Rune(str1[Int64(i)]) == Rune(str2[Int64(i)])) {
-                s.append('0')
-                str = s.toString()
+            var i = start
+            while (index < length && i < 64) {
+                blocks[unsignedRightShift(i, 2)] |= (Int64(message.getOrThrow()[index]) & 0xFF) << SHIFT[match (0) { case _ => i++; i - 1 } & 3]
+                index++
+            }
+            println(blocks)
+            this.lastByteIndex = i
+            this.bytes += i - start
+            if (i >= 64) {
+                block = blocks[16]
+                start = i - 64
+                hash()
+                hashed = true
             } else {
-                s.append('1')
-                str = s.toString()
+                start = i
             }
         }
-        return str
+        if (Int64(this.bytes) > 4294967295) {
+            hBytes += Int64(Int64(this.bytes) / 4294967296 << 0)
+            this.bytes = Int64(Int64(this.bytes) % 4294967296)
+        }
+        println("hBytes is {}")
+        println(hBytes)
+        return this
     }
 
-    // same OR
+    public func finalize(): Unit {
+        if (finalized) {
+            return
+        }
+        finalized = true
+        let i = lastByteIndex
+        blocks[16] = block
+        blocks[i >> 2] |= EXTRA[i & 3]
+        block = blocks[16]
+        if (i >= 56) {
+            if (!hashed) {
+                hash()
+            }
+            blocks[0] = block
+            // Arrays.fill(blocks, 1, 17, 0)
+            blocks[1..17].fill(0)
+        }
+        blocks[14] = hBytes << 3 | bytes >> 29
+        blocks[15] = bytes << 3
+        hash()
+    }
 
-    func bit_sa_or(str1: String, str2: String): String {
-        var str: String = String()
-        let s = StringBuilder()
-        for (i in 0..str1.size) {
-            if (Rune(str1[Int64(i)]) == Rune(str2[Int64(i)])) {
-                s.append('1')
-                str = s.toString()
-            } else {
-                s.append('0')
-                str = s.toString()
+    private func hash(): Unit {
+        var a = h0
+        var b = h1
+        var c = h2
+        var d = h3
+        var e = h4
+        var f = h5
+        var g = h6
+        var h = h7
+        let blocks = this.blocks
+        var j: Int64 = 0
+        var s0: Int64 = 0
+        var s1: Int64 = 0
+        var maj: Int64 = 0
+        var t1: Int64 = 0
+        var t2: Int64 = 0
+        var ch: Int64 = 0
+        var ab: Int64 = 0
+        
+        // 消息扩展
+        for (j in 16..64) {
+            // 修正消息扩展的计算
+            let w15 = blocks[j - 15]
+            let w2 = blocks[j - 2]
+            s0 = (custom_rotate(w15, 7, 25) ^ custom_rotate(w15, 18, 14) ^ unsignedRightShift(w15, 3))
+            s1 = (custom_rotate(w2, 17, 15) ^ custom_rotate(w2, 19, 13) ^ unsignedRightShift(w2, 10))
+            blocks[j] = blocks[j - 16] + s0 + blocks[j - 7] + s1
+            blocks[j] = blocks[j] & 0xFFFFFFFF  // 确保32位
+        }
+
+        // 压缩函数
+        j = 0
+        while (j < 64) {
+            s1 = custom_rotate(e, 6, 26) ^ custom_rotate(e, 11, 21) ^ custom_rotate(e, 25, 7)
+            ch = (e & f) ^ ((!e) & g)
+            t1 = h + s1 + ch + K[j] + blocks[j]
+            s0 = custom_rotate(a, 2, 30) ^ custom_rotate(a, 13, 19) ^ custom_rotate(a, 22, 10)
+            maj = (a & b) ^ (a & c) ^ (b & c)
+            t2 = s0 + maj
+
+            h = g
+            g = f
+            f = e
+            e = (d + t1) & 0xFFFFFFFF
+            d = c
+            c = b
+            b = a
+            a = (t1 + t2) & 0xFFFFFFFF
+
+            j++
+        }
+
+        // 更新哈希值
+        this.h0 = (this.h0 + a) & 0xFFFFFFFF
+        this.h1 = (this.h1 + b) & 0xFFFFFFFF
+        this.h2 = (this.h2 + c) & 0xFFFFFFFF
+        this.h3 = (this.h3 + d) & 0xFFFFFFFF
+        this.h4 = (this.h4 + e) & 0xFFFFFFFF
+        this.h5 = (this.h5 + f) & 0xFFFFFFFF
+        this.h6 = (this.h6 + g) & 0xFFFFFFFF
+        this.h7 = (this.h7 + h) & 0xFFFFFFFF
+    }
+
+    public func hex(): String {
+        this.finalize()
+
+        var hexString = StringBuilder()
+        let values = [h0, h1, h2, h3, h4, h5, h6, h7]
+
+        for (value in values) {
+            var i = 28
+            while (i >= 0) {
+                hexString.append(HEX_CHARS[(value >> i) & 0x0F])
+                i -= 4
             }
         }
-        return str
+
+        return hexString.toString()
     }
 
-    // AND
+    public func digest(): Array<Int64> {
+        finalize()
+        var arr: Array<Int64> = [unsignedRightShift(h0, 24) & 0xFF, unsignedRightShift(h0, 16) & 0xFF, unsignedRightShift(h0, 8) & 0xFF, h0 & 0xFF, unsignedRightShift(h1, 24) & 0xFF, unsignedRightShift(h1, 16) & 0xFF, unsignedRightShift(h1, 8) & 0xFF, h1 & 0xFF, unsignedRightShift(h2, 24) & 0xFF, unsignedRightShift(h2, 16) & 0xFF, unsignedRightShift(h2, 8) & 0xFF, h2 & 0xFF, unsignedRightShift(h3, 24) & 0xFF, unsignedRightShift(h3, 16) & 0xFF, unsignedRightShift(h3, 8) & 0xFF, h3 & 0xFF, unsignedRightShift(h4, 24) & 0xFF, unsignedRightShift(h4, 16) & 0xFF, unsignedRightShift(h4, 8) & 0xFF, h4 & 0xFF, unsignedRightShift(h5, 24) & 0xFF, unsignedRightShift(h5, 16) & 0xFF, unsignedRightShift(h5, 8) & 0xFF, h5 & 0xFF, unsignedRightShift(h6, 24) & 0xFF, unsignedRightShift(h6, 16) & 0xFF, unsignedRightShift(h6, 8) & 0xFF, h6 & 0xFF, unsignedRightShift(h7, 8) & 0xFF, h7 & 0xFF]
+        return arr
+    }
 
-    func and(str1: String, str2: String): String {
-        var str: String = String()
-        let s = StringBuilder()
-        for (i in 0..str1.size) {
-            if (Rune(str1[Int64(i)]) == r'0' || Rune(str2[Int64(i)]) == r'0') {
-                s.append('0')
-                str = s.toString()
-            } else {
-                s.append('1')
-                str = s.toString()
-            }
+    public func array(): Array<UInt8> {
+        finalize()
+        let buffer = Array<UInt8>(32) { _ => 0 }
+        for (i in 0..Int64(buffer.size)) {
+            buffer[i] = UInt8(h0 >> 24)
+            buffer[i + 1] = UInt8(h0 >> 16)
+            buffer[i + 2] = UInt8(h0 >> 8)
+            buffer[i + 3] = UInt8(h0)
         }
-        return str
-    }
-
-    // OR
-
-     func bit_or(str1: String, str2: String): String {
-        var str: String = String()
-        let s = StringBuilder()
-        for (i in 0..str1.size) {
-            if (Rune(str1[Int64(i)]) == r'1' || Rune(str2[Int64(i)]) == r'1') {
-                s.append('1')
-                str = s.toString()
-            } else {
-                s.append('0')
-                str = s.toString()
-            }
-        }
-        return str
-    }
-
-
-    // NOT
-
-    func not(str1: String): String {
-        var str: String = String()
-        let s = StringBuilder()
-        for (i in 0..str1.size) {
-            if (Rune(str1[Int64(i)]) == r'0') {
-                s.append('1')
-                str = s.toString()
-            } else {
-                s.append('0')
-                str = s.toString()
-            }
-        }
-        return str
-    }
-
-     func SHA_256(A: String, B: String, C: String, D: String, E: String, F: String, G: String, H: String): Unit {
-        var j2cj_param_generated_H = H
-        var j2cj_param_generated_G = G
-        var j2cj_param_generated_F = F
-        var j2cj_param_generated_E = E
-        var j2cj_param_generated_D = D
-        var j2cj_param_generated_C = C
-        var j2cj_param_generated_B = B
-        var j2cj_param_generated_A = A
-        var temp1: String = String()
-        var temp2: String = String()
-        for (i in 0..64) {
-            temp1 = T1(j2cj_param_generated_H, j2cj_param_generated_E, ch(j2cj_param_generated_E, j2cj_param_generated_F, j2cj_param_generated_G), w[i], k[i])
-            temp2 = Add(temp1, T2(j2cj_param_generated_A, maj(j2cj_param_generated_A, j2cj_param_generated_B, j2cj_param_generated_C)))
-
-            j2cj_param_generated_H = j2cj_param_generated_G
-            j2cj_param_generated_G = j2cj_param_generated_F
-            j2cj_param_generated_F = j2cj_param_generated_E
-            j2cj_param_generated_E = Add(j2cj_param_generated_D, temp1)
-            j2cj_param_generated_D = j2cj_param_generated_C
-            j2cj_param_generated_C = j2cj_param_generated_B
-            j2cj_param_generated_B = j2cj_param_generated_A
-            j2cj_param_generated_A = temp2
-        }
-        H0 = biToHex(Add(j2cj_param_generated_A, hexToBi(H0)))
-        H1 = biToHex(Add(j2cj_param_generated_B, hexToBi(H1)))
-        H2 = biToHex(Add(j2cj_param_generated_C, hexToBi(H2)))
-        H3 = biToHex(Add(j2cj_param_generated_D, hexToBi(H3)))
-        H4 = biToHex(Add(j2cj_param_generated_E, hexToBi(H4)))
-        H5 = biToHex(Add(j2cj_param_generated_F, hexToBi(H5)))
-        H6 = biToHex(Add(j2cj_param_generated_G, hexToBi(H6)))
-        H7 = biToHex(Add(j2cj_param_generated_H, hexToBi(H7)))
-    }
-
-    // rotate left n bits
-
-     func rotl(str: String, n: Int32): String {
-        return str[0..Int64(n)] + str[Int64(n)..]
-    }
-
-
-    // rotate right n bits
-
-     func rotr(str: String, n: Int32): String {
-        return str[Int64(Int32(str.size) - n)..] + str[0..Int64(Int32(str.size) - n)]
-    }
-
-    // right shift n bits
-
-     func shr(str: String, n: Int32): String {
-        let fillZero = Array<Rune>(Int64(n)) { _ => r'\u{0000}' }
-        for (i in 0..fillZero.size) {
-            fillZero[i] = r'0'
-        }
-        let str1: String = str[0..Int64(Int32(str.size) - n)]
-        let temp = StringBuilder()
-        for (i in 0..fillZero.size) {
-            temp.append(fillZero[i])
-        }
-        return temp.toString() + str1
-    }
-
-    // ADD
-
-     func Add(str1: String, str2: String): String {
-        let cArray = Array<Rune>(32) { _ => r'\u{0000}' }
-        var flag : UInt32= 0
-        let a : Rune = '0'
-        for (i in str1.size - 1..=0:-1) {
-
-            cArray[i]= Rune(((UInt32(Rune(str1[i])) - UInt32(a) + UInt32(Rune(str2[i])) - UInt32(a) + flag) % 2) + UInt32(a))
-            if(((UInt32(Rune(str1[i])) - UInt32(a))+(UInt32(Rune(str2[i])) - UInt32(a)) + flag)>=2) {
-                flag = 1
-            } else {
-                flag = 0
-            }
-        }
-        let temp = StringBuilder()
-        for (i in 0..cArray.size) {
-            temp.append(cArray[i])
-        }
-        return temp.toString()
-    }
-
-
-     func ch(str1: String, str2: String, str3: String): String {
-        return bit_df_or(and(str1, str2), and(not(str1), str3))
-    }
-
-     func maj(str1: String, str2: String, str3: String): String {
-        return bit_df_or(bit_df_or(and(str1, str2), and(str1, str3)), and(str2, str3))
-    }
-
-     func smallSigmaZero(str1: String): String {
-        return bit_df_or(bit_df_or(rotr(str1, 7), rotr(str1, 18)), shr(str1, 3))
-    }
-
-     func smallSigmaOne(str1: String): String {
-        return bit_df_or(bit_df_or(rotr(str1, 17), rotr(str1, 19)), shr(str1, 10))
-
-    }
-
-     func bigSigmaZero(str1: String): String {
-        return bit_df_or(bit_df_or(rotr(str1, 2), rotr(str1, 13)), rotr(str1, 22))
-    }
-
-     func bigSigmaOne(str1: String): String {
-        return bit_df_or(bit_df_or(rotr(str1, 6), rotr(str1, 11)), rotr(str1, 25))
-    }
-
-     func biToHex(str: String): String {
-        var st: StringBuilder = StringBuilder()
-        var temp : String = ""
-        for (i in 0..str.size / 4) {
-            let temp_str =  str[Int64(i * 4)..Int64((i + 1) * 4)]
-            match (temp_str) {
-                case "0000" => temp = "0"
-                case "0001" => temp = "1"
-                case "0010" => temp = "2"
-                case "0011" => temp = "3"
-                case "0100" => temp = "4"
-                case "0101" => temp = "5"
-                case "0110" => temp = "6"
-                case "0111" => temp = "7"
-                case "1000" => temp = "8"
-                case "1001" => temp = "9"
-                case "1010" => temp = "a"
-                case "1011" => temp = "b"
-                case "1100" => temp = "c"
-                case "1101" => temp = "d"
-                case "1110" => temp = "e"
-                case "1111" => temp = "f"
-                case _ => ()
-            }
-            st.append(temp)
-        }
-        return st.toString()
-    }
-
-
-    func hexToBi(str: String): String {
-        var temp: String = ""
-        var st: String = ""
-        for (i in 0..Int32(str.size)) {
-            match (Rune(str[Int64(i)])) {
-                case r'0' => st = "0000"
-                case r'1' => st = "0001"
-                case r'2' => st = "0010"
-                case r'3' => st = "0011"
-                case r'4' => st = "0100"
-                case r'5' => st = "0101"
-                case r'6' => st = "0110"
-                case r'7' => st = "0111"
-                case r'8' => st = "1000"
-                case r'9' => st = "1001"
-                case r'a' => st = "1010"
-                case r'b' => st = "1011"
-                case r'c' => st = "1100"
-                case r'd' => st = "1101"
-                case r'e' => st = "1110"
-                case r'f' => st = "1111"
-                case _ => ()
-            }
-            temp = temp + st
-        }
-        return temp
-    }
-
-    // find T1
-
-    func T1(str_h: String, str_e: String, str_ch: String, str_w: String, str_k: String): String {
-
-        return Add(Add(Add(str_h, bigSigmaOne(str_e)), Add(str_ch, str_w)), str_k)
-    }
-
-    // find T2
-
-    func T2(str_a: String, str_maj: String): String {
-        return Add(bigSigmaZero(str_a), str_maj)
+        return buffer
     }
 
 }
