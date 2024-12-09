@@ -58,7 +58,7 @@ public class Sha256Test {
     // 数组测试
     @TestCase
     func TestEmptyArray() {
-        var input : Array<UInt8> = []
+        var input: Array<UInt8> = []
         var expect = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let sha224 = Sha256()
         sha224.update(input)
@@ -68,7 +68,7 @@ public class Sha256Test {
 
     @TestCase
     func TestByteArray() {
-        var input : Array<UInt8> = [211, 212]
+        var input: Array<UInt8> = [211, 212]
         var expect = "182889f925ae4e5cc37118ded6ed87f7bdc7cab5ec5e78faef2e50048999473f"
         let sha256 = Sha256()
         sha256.update(input)
@@ -85,5 +85,28 @@ public class Sha256Test {
         sha256.update(input)
         var result = sha256.hex()
         @Expect(expect, result)
+    }
+
+    @TestCase
+    func testSha256Digest(): Unit {
+        let sha256 = Sha256()
+        let input = "hello world"
+        let updateSha256 = sha256.update(input.toArray())
+        let digest = updateSha256.digest()
+        let expect: Array<Byte> = [185, 77, 39, 185, 147, 77, 62, 8, 165, 46, 82, 215, 218, 125, 171, 250, 196, 132, 239,
+            227, 122, 83, 128, 238, 144, 136, 247, 172, 226, 239, 205, 233]
+        @Assert(digest.size, 32)
+        @Assert(expect, digest)
+    }
+
+    @TestCase
+    public func testSha256Array(): Unit {
+        let sha256 = Sha256()
+        let input = "hello world"
+        let updateSha256 = sha256.update(input.toArray())
+        let hex = updateSha256.hex()
+        @Assert(hex, "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9")
+        let array = updateSha256.array()
+        @Assert(array.size, 32)
     }
 }
