@@ -1,4 +1,4 @@
-package test
+package sha256
 import std.crypto.digest.*
 
 

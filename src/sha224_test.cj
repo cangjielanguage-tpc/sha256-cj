@@ -1,4 +1,4 @@
-package test
+package sha256
 
 @Test
 public class Sha224Test {

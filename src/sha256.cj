@@ -1,4 +1,4 @@
-package test
+package sha256
 
 
 public class Sha256 {
@@ -161,7 +161,6 @@ public class Sha256 {
                 blocks[unsignedRightShift(i, 2)] |= (Int64(message.getOrThrow()[index]) & 0xFF) << SHIFT[match (0) { case _ => i++; i - 1 } & 3]
                 index++
             }
-            println(blocks)
             this.lastByteIndex = i
             this.bytes += i - start
             if (i >= 64) {
@@ -177,8 +176,6 @@ public class Sha256 {
             hBytes += Int64(Int64(this.bytes) / 4294967296 << 0)
             this.bytes = Int64(Int64(this.bytes) % 4294967296)
         }
-        println("hBytes is {}")
-        println(hBytes)
         return this
     }
 
