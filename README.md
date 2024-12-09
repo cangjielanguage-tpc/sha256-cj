@@ -26,16 +26,27 @@
 
 ```shell
 .
-├── README.md             #整体介绍
-├── doc                   #文档目录，包括设计文档，API接口文档等
-│   ├── design.md         #设计文档
-│   └── feature_api.md    #特性接口文档
-├── src                   #源码目录
-│   └── Template.cj       #描述关键代码文件的功能
-└── test                  #测试代码目录
-    ├── HLT
-    └── LLT
+|-- CHANGELOG.md
+|-- LICENSE
+|-- README.OpenSource
+|-- README.md
+|-- cjpm.lock
+|-- cjpm.toml
+|-- src
+|   |-- main.cj
+|   |-- sha224.cj
+|   |-- sha224_test.cj
+|   |-- sha256.cj
+|   `-- sha256_test.cj
+`-- test
+    |-- HLT
+    `-- LLT
+
 ```
+
+- `doc` 文档目录，用于存API接口文档
+- `src` 是库源码目录
+- `test` 存放 HLT 测试用例、LLT 自测用例、FUZZ 测试用例和文档示例用例
 
 ### 接口说明
 
@@ -243,7 +254,7 @@ Cangjie Version: 0.57.3
 ```
 
 ## 开源协议
-[xx License]()
+[MIT License](https://gitcode.com/Cangjie-TPC/sha256-cj/blob/develop/LICENSE)
 
 ## 参与贡献
 
