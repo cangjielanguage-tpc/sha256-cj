@@ -1,37 +1,5 @@
-# [版本号(例如：0.0.2)]
-
-## Feature
-
-+ Feature1
-+ Feature2
-
-## Bugfix
-
-+ Bugfix1
-+ Bugfix2
-
-## Remove
-
-+ Remove interface/API1
-+ Remove interface/API2
-+ Remove interface/API3
-
-<br>
-
-# [版本号(例如：0.0.1)]
-
-## Feature
-
-+ Feature1
-+ Feature2
-
-## Bugfix
-
-+ Bugfix1
-+ Bugfix2
-
-## Remove
-
-+ Remove interface/API1
-+ Remove interface/API2
-+ Remove interface/API3
+# 0.0.1
+1，支持UTF-8编码
+2，支持ASCII编码
+3，支持数组编码
+4，支持特殊长度编码

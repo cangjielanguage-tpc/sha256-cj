@@ -109,6 +109,10 @@ public class Sha224 {
         return (unsignedRightShift(value, shift_right) | (value << shift_left)) & 0xFFFFFFFF
     }
 
+    /**
+     * 初始化SHA224哈希计算器
+     * 设置初始哈希值和状态变量
+     */
     public init() {
         for (j in 1..17) {
             blocks[j] = 0
@@ -131,6 +135,13 @@ public class Sha224 {
         this.first = true
     }
 
+    /**
+     * 使用字符串更新哈希计算
+     * 
+     * @param message 输入需要计算哈希的字符串
+     * @return 返回更新后的Sha224对象
+     * @throws IllegalArgumentException 当输入为空时抛出异常
+     */
     public func update(message: ?String): Sha224 {
         if (finalized) {
             return this
@@ -143,6 +154,13 @@ public class Sha224 {
         return update(bytes)
     }
 
+    /**
+     * 使用字节数组更新哈希计算
+     *
+     * @param message 输入需要计算哈希的字节数组
+     * @return 返回更新后的Sha224对象
+     * @throws IllegalArgumentException 当输入为空时抛出异常
+     */
     public func update(message: ?Array<UInt8>): Sha224 {
         if (finalized) {
             return this
@@ -186,6 +204,10 @@ public class Sha224 {
         return this
     }
 
+    /**
+     * 完成哈希计算
+     * 处理最后的数据块并设置终止标志
+     */
     public func finalize(): Unit {
         if (finalized) {
             return
@@ -271,6 +293,11 @@ public class Sha224 {
         this.h7 = (this.h7 + h) & 0xFFFFFFFF
     }
 
+    /**
+     * 获取十六进制格式的哈希值
+     *
+     * @return 返回64字符的十六进制哈希字符串
+     */
     public func hex(): String {
         this.finalize()
 
@@ -288,6 +315,11 @@ public class Sha224 {
         return hexString.toString()
     }
 
+    /**
+     * 获取哈希值的字节数组
+     *
+     * @return 返回32字节的哈希值数组
+     */
     public func digest(): Array<Byte> {
         finalize()
         return [UInt8((h0 >> 24) & 0xFF), UInt8((h0 >> 16) & 0xFF), UInt8((h0 >> 8) & 0xFF), UInt8(h0 & 0xFF),
@@ -299,6 +331,11 @@ public class Sha224 {
             UInt8((h6 >> 24) & 0xFF), UInt8((h6 >> 16) & 0xFF), UInt8((h6 >> 8) & 0xFF), UInt8(h6 & 0xFF)]
     }
 
+    /**
+     * 获取哈希值的字节缓冲区
+     *
+     * @return 返回32字节的哈希值缓冲区
+     */
     public func arrayBuffer(): Array<Byte> {
         finalize()
         let buffer = Array<Byte>(28, {i => 0})
@@ -316,10 +353,20 @@ public class Sha224 {
         return buffer
     }
 
+    /**
+     * 获取哈希值的字节数组
+     *
+     * @return 返回32字节的哈希值数组
+     */
     public func array(): Array<Byte> {
         return digest()
     }
 
+    /**
+     * 获取十六进制格式的哈希值字符串
+     *
+     * @return 返回64字符的十六进制哈希字符串
+     */
     public func toString(): String {
         return hex()
     }

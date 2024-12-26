@@ -1,74 +1,67 @@
 # 库 / 模块 / 类设计介绍
 
 ## 描述
-    设计文档的描述。
+    本库是Cangjie语言实现的SHA-256/SHA-224哈希函数，支持UTF-8编码。
 
 ## class A design API
 
-### 类描述
-    设计类描述
+
+
 ### 类API
 ```cangjie
 
-// enum API
-public enum B {
-    | case1
-    | case2
-}
-
-// struct API
-public struct S {
-    public func aa(): Unit
-    public func xx(): Unit
-    public func cc(): Unit
-}
-
 // class API
-public class AA {
-    public func aa(): Unit 
-    public func bb(): String 
-    public func cc(arg: Int64): Unit 
-    public func dd(arg: Bool): Unit 
-    public static func ee(): Unit 
-    public static func ff(arg: String): Unit 
+public class Sha256 {
+    public init()
+    public func update(message: ?String): Sha256
+    public func update(message: ?Array<UInt8>): Sha256
+    public func finalize(): Unit
+    public func hex(): String
+    public func digest(): Array<Byte>
+    public func arrayBuffer(): Array<Byte>
+    public func array(): Array<Byte>
+    public func toString(): String
 }
 
-// function API
-public func abc () : Unit
-public func def () : Bool
-
+public class Sha224 {
+    public init()
+    public func update(message: ?String): Sha256
+    public func update(message: ?Array<UInt8>): Sha256
+    public func finalize(): Unit
+    public func hex(): String
+    public func digest(): Array<Byte>
+    public func arrayBuffer(): Array<Byte>
+    public func array(): Array<Byte>
+    public func toString(): String
+}
 ```
 
-## 架构图
 
-### 依赖关系
-
-<img alt="" src="./assets/example.png" style="display: inline-block;" width=60%/>
-
-### 架构图设计描述
-```cangjie
-// 架构图设计原理
-// It can be pictures, text, or UML....
-```
 
 
 ## 展示示例
 
 ```cangjie
-// demo No.1
-from std import xxx.*
-
-main () {
-    ...
+@Test
+func TestChineseCharacters() {
+    var input = "中文"
+    var expect = "72726d8818f693066ceb69afa364218b692e62ea92b385782363780f47529c21"
+    let sha256 = Sha256()
+    sha256.update(input)
+    var result = sha256.hex()
+    @Expect(expect, result)
 }
 ```
 
 ```cangjie
-// demo No.2
-from std import xxx.*
-
-main () {
-    ...
+@Test
+func TestQuickBrownFoxDot() {
+    var input = "The quick brown fox jumps over the lazy dog."
+    var expect = "619cba8e8e05826e9b8c519c0a5c68f4fb653e8a3d8aa04bb2c8cd4c"
+    let sha256 = Sha256()
+    sha256.update(input)
+    var result = sha256.hex()
+    @Expect(expect, result)
 }
 
 ```

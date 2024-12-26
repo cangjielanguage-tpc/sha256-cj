@@ -109,6 +109,10 @@ public class Sha256 {
         return (unsignedRightShift(value, shift_right) | (value << shift_left)) & 0xFFFFFFFF
     }
 
+    /**
+     * 初始化SHA256哈希计算器
+     * 设置初始哈希值和状态变量
+     */
     public init() {
         for (j in 1..17) {
             blocks[j] = 0
@@ -131,6 +135,13 @@ public class Sha256 {
         this.first = true
     }
 
+    /**
+     * 使用字符串更新哈希计算
+     * 
+     * @param message 输入需要计算哈希的字符串
+     * @return 返回更新后的Sha256对象
+     * @throws IllegalArgumentException 当输入为空时抛出异常
+     */
     public func update(message: ?String): Sha256 {
         if (finalized) {
             return this
@@ -143,6 +154,13 @@ public class Sha256 {
         return update(bytes)
     }
 
+    /**
+     * 使用字节数组更新哈希计算
+     *
+     * @param message 输入需要计算哈希的字节数组
+     * @return 返回更新后的Sha256对象
+     * @throws IllegalArgumentException 当输入为空时抛出异常
+     */
     public func update(message: ?Array<UInt8>): Sha256 {
         if (finalized) {
             return this
@@ -187,6 +205,10 @@ public class Sha256 {
         return this
     }
 
+    /**
+     * 完成哈希计算
+     * 处理最后的数据块并设置终止标志
+     */
     public func finalize(): Unit {
         if (finalized) {
             return
@@ -201,14 +223,15 @@ public class Sha256 {
                 hash()
             }
             blocks[0] = block
-            // Arrays.fill(blocks, 1, 17, 0)
             blocks[1..17].fill(0)
         }
         blocks[14] = hBytes << 3 | bytes >> 29
         blocks[15] = bytes << 3
         hash()
     }
-
+    /**
+     * hash运算
+     */
     private func hash(): Unit {
         var a = h0
         var b = h1
@@ -272,6 +295,11 @@ public class Sha256 {
         this.h7 = (this.h7 + h) & 0xFFFFFFFF
     }
 
+    /**
+     * 获取十六进制格式的哈希值
+     *
+     * @return 返回64字符的十六进制哈希字符串
+     */
     public func hex(): String {
         this.finalize()
 
@@ -289,6 +317,11 @@ public class Sha256 {
         return hexString.toString()
     }
 
+    /**
+     * 获取哈希值的字节数组
+     *
+     * @return 返回32字节的哈希值数组
+     */
     public func digest(): Array<Byte> {
         finalize()
         return [UInt8((h0 >> 24) & 0xFF), UInt8((h0 >> 16) & 0xFF), UInt8((h0 >> 8) & 0xFF), UInt8(h0 & 0xFF),
@@ -301,6 +334,11 @@ public class Sha256 {
             UInt8((h7 >> 24) & 0xFF), UInt8((h7 >> 16) & 0xFF), UInt8((h7 >> 8) & 0xFF), UInt8(h7 & 0xFF)]
     }
 
+    /**
+     * 获取哈希值的字节缓冲区
+     *
+     * @return 返回32字节的哈希值缓冲区
+     */
     public func arrayBuffer(): Array<Byte> {
         finalize()
         let buffer = Array<Byte>(32, {i => 0})
@@ -318,10 +356,20 @@ public class Sha256 {
         return buffer
     }
 
+    /**
+     * 获取哈希值的字节数组
+     *
+     * @return 返回32字节的哈希值数组
+     */
     public func array(): Array<Byte> {
         return digest()
     }
 
+    /**
+     * 获取十六进制格式的哈希值字符串
+     *
+     * @return 返回64字符的十六进制哈希字符串
+     */
     public func toString(): String {
         return hex()
     }

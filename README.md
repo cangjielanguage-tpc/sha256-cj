@@ -166,6 +166,7 @@ func TestQuickBrownFoxDot() {
     sha256.update(input)
     var result = sha256.hex()
     @Expect(expect, result)
+}
 ```
 
 执行结果如下：
