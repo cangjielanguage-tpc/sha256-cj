@@ -109,4 +109,12 @@ public class Sha256Test {
         let array = updateSha256.array()
         @Assert(array.size, 32)
     }
+    @TestCase
+    func testArrayBuffer(): Unit {
+        let sha256 = Sha256()
+        sha256.update("hello")
+        let buffer = sha256.arrayBuffer()
+        let target: Array<UInt8> = [44, 242, 77, 186, 95, 176, 163, 14, 38, 232, 59, 42, 197, 185, 226, 158, 27, 22, 30, 92, 31, 167, 66, 94, 115, 4, 51, 98, 147, 139, 152, 36]
+        @Assert(buffer, target)
+    }
 }

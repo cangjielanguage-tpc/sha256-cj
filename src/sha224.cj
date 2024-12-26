@@ -52,48 +52,6 @@ public class Sha224 {
 
     private var lastByteIndex: Int64 = 0
 
-    private func safeAdd(a: Int64, b: Int64): Int64 {
-        if (a > 0 && b > 0 && a > Int64.Max - b) {
-            // 正溢出
-            return a - (Int64.Max - b + 1)
-        } else if (a < 0 && b < 0 && a < Int64.Min - b) {
-            // 负溢出
-            return a - (Int64.Min - b - 1)
-        } else {
-            // 正常情况
-            return a + b
-        }
-    }
-
-    private func safeSubtract(a: Int64, b: Int64): Int64 {
-        if (a > 0 && b < 0 && a > Int64.Max + b) {
-            // 正溢出
-            return a - (Int64.Max + b + 1)
-        } else if (a < 0 && b > 0 && a < Int64.Min + b) {
-            // 负溢出
-            return a - (Int64.Min + b - 1)
-        } else {
-            // 正常情况
-            return a - b
-        }
-    }
-
-    private func custom_add(value1: Int64, value2: Int64, value3: Int64, value4: Int64, value5: Int64): Int64 {
-        let temp1 = safeAdd(value1, value2)
-        let temp2 = safeAdd(temp1, value3)
-        let temp3 = safeAdd(temp2, value4)
-        let result = safeAdd(temp3, value5)
-        return result
-    }
-
-    private func custom_subtract(value1: Int64, value2: Int64, value3: Int64, value4: Int64, value5: Int64): Int64 {
-        let temp1 = safeAdd(value1, value2)
-        let temp2 = safeAdd(temp1, value3)
-        let temp3 = safeSubtract(temp2, value4)
-        let result = safeAdd(temp3, value5)
-        return result
-    }
-
     private func unsignedRightShift(value: Int64, shift: Int64): Int64 {
         if (shift == 0) {
             return value

@@ -101,4 +101,12 @@ public class Sha224Test {
         var result = sha224.hex()
         @Expect(expect, result)
     }
+    @TestCase
+    func testArrayBuffer(): Unit {
+        let sha224 = Sha224()
+        sha224.update("hello")
+        let buffer = sha224.arrayBuffer()
+        let target: Array<UInt8> = [234, 9, 174, 156, 198, 118, 140, 80, 252, 238, 144, 62, 208, 84, 85, 110, 91, 252, 131, 71, 144, 127, 18, 89, 138, 162, 65, 147]
+        @Assert(buffer, target)
+    }
 }

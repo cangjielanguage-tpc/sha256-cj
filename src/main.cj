@@ -1,5 +1,4 @@
 package sha256
-import std.crypto.digest.*
 
 
 main(): Int64 {
@@ -17,5 +16,10 @@ main(): Int64 {
     let message = ""
     let bytes = message.toArray()
     println(bytes)
+
+    let sha256 = Sha256()
+    sha256.update("hello")
+    let buffer = sha256.arrayBuffer()
+    println(buffer)
     return 0
 }
