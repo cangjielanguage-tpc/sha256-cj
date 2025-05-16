@@ -1,8 +1,8 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
- 
-package sha256
+// 3rd_party_lib:sha256-cj/target/release/sha256
+
+import sha256.*
+import std.unittest.*
+import std.unittest.testmacro.*
 
 @Test
 public class Sha256Test {

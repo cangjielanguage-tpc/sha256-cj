@@ -1,12 +1,12 @@
 [dependencies]
 
 [package]
-  cjc-version = "0.53.4"
-  compile-option = ""
+  cjc-version = "0.53.13"
+  compile-option = " -O2"
   description = "nothing here"
   link-option = ""
   name = "sha256"
-  output-type = "executable"
+  output-type = "dynamic"
   src-dir = ""
   target-dir = ""
   version = "1.0.0"

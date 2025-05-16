@@ -4,8 +4,8 @@
 
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.13-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-0.0%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/state-孵化/毕业-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
@@ -26,21 +26,28 @@
 
 ```shell
 .
-|-- CHANGELOG.md
-|-- LICENSE
-|-- README.OpenSource
-|-- README.md
-|-- cjpm.lock
-|-- cjpm.toml
-|-- src
-|   |-- main.cj
-|   |-- sha224.cj
-|   |-- sha224_test.cj
-|   |-- sha256.cj
-|   `-- sha256_test.cj
-`-- test
-    |-- HLT
-    `-- LLT
+├── CHANGELOG.md
+├── LICENSE
+├── README.OpenSource
+├── README.md
+├── cjpm.toml
+├── doc
+│   ├── assets
+│   │   └── example.png
+│   ├── design.md
+│   └── feature_api.md
+├── src
+│   ├── index.cj
+│   ├── sha224.cj
+│   └── sha256.cj
+├── test
+    ├── HLT
+    │   ├── sha224_test.cj
+    │   └── sha256_test.cj
+    ├── LLT
+        └── sha_test.cj
+
+
 
 ```
 
@@ -251,11 +258,11 @@ func TestLongByteArray() {
 在下述版本验证通过：
 
 ```
-Cangjie Version: 0.57.3
+Cangjie Version: 0.53.13
 ```
 
 ## 开源协议
-[MIT License](https://gitcode.com/Cangjie-TPC/sha256-cj/blob/develop/LICENSE)
+[MIT License](./LICENSE)
 
 ## 参与贡献
 

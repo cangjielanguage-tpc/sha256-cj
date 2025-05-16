@@ -1,0 +1,21 @@
+# vscode
+.vscode/
+
+# Cangjie
+build/
+bin/
+module-resolve.json
+ci_test/
+.cjpm-history
+module-lock.json
+.cache
+.test-logs
+*.macrocall
+ci_lib/
+target/
+test_temp/
+.vnext/
+test/tmp/
+test/log/
+test/report/
+cjpm.lock
