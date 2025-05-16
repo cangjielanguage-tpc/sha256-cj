@@ -1,7 +1,9 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
-package sha256
+// EXEC: cjc %import-path %L %l %f
+// EXEC: ./main
+
+import sha256.*
+import std.unittest.*
+import std.unittest.testmacro.*
 
 
 main(): Int64 {

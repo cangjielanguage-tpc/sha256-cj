@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2025. All rights reserved.
  */
 package sha256
 
@@ -98,7 +98,7 @@ public class Sha224 {
 
     /**
      * 使用字符串更新哈希计算
-     * 
+     *
      * @param message 输入需要计算哈希的字符串
      * @return 返回更新后的Sha224对象
      * @throws IllegalArgumentException 当输入为空时抛出异常
@@ -135,8 +135,7 @@ public class Sha224 {
             if (hashed) {
                 hashed = false
                 blocks[0] = block
-                // Arrays.fill(blocks, 1, 17, 0)
-                blocks[1..17].fill(0)
+                blocks[1..17] = 0
             }
             var i = start
             while (index < length && i < 64) {
@@ -183,8 +182,7 @@ public class Sha224 {
                 hash()
             }
             blocks[0] = block
-            // Arrays.fill(blocks, 1, 17, 0)
-            blocks[1..17].fill(0)
+            blocks[1..17] = 0
         }
         blocks[14] = hBytes << 3 | bytes >> 29
         blocks[15] = bytes << 3
@@ -208,7 +206,6 @@ public class Sha224 {
         var t1: Int64 = 0
         var t2: Int64 = 0
         var ch: Int64 = 0
-        var ab: Int64 = 0
 
         // 消息扩展
         for (j in 16..64) {
@@ -299,7 +296,7 @@ public class Sha224 {
      */
     public func arrayBuffer(): Array<Byte> {
         finalize()
-        let buffer = Array<Byte>(28, {i => 0})
+        let buffer = Array<Byte>(28, {_ => 0})
         var offset = 0
 
         // Convert Int64 to bytes
