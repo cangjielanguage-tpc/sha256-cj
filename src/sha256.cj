@@ -136,7 +136,7 @@ public class Sha256 {
             if (hashed) {
                 hashed = false
                 blocks[0] = block
-                blocks[1..17] = (0)
+                blocks[1..17].fill(0)
             }
             var i = start
             while (index < length && i < 64) {
@@ -183,7 +183,7 @@ public class Sha256 {
                 hash()
             }
             blocks[0] = block
-            blocks[1..17] = (0)
+            blocks[1..17].fill(0)
         }
         blocks[14] = hBytes << 3 | bytes >> 29
         blocks[15] = bytes << 3
