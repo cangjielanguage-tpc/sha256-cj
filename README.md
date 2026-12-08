@@ -4,8 +4,8 @@
 
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.2-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.60.5-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.2.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-0.0%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/state-孵化/毕业-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
@@ -37,7 +37,6 @@
 │   ├── design.md
 │   └── feature_api.md
 ├── src
-│   ├── index.cj
 │   ├── sha224.cj
 │   └── sha256.cj
 ├── test
@@ -258,7 +257,7 @@ func TestLongByteArray() {
 在下述版本验证通过：
 
 ```
-Cangjie Version: 0.60.5
+Cangjie Version: 1.2.0
 ```
 
 ## 开源协议
